@@ -1,4 +1,4 @@
-name: Windows build
+name: Windows build (SE 1.5.97 + AE 1.6.1170)
 on: workflow_dispatch
 permissions:
   contents: read
@@ -12,6 +12,8 @@ jobs:
       - run: ctest --test-dir build -C Release --output-on-failure
       - run: cmake --install build --config Release --prefix mod --component ThrowObjectRuntime
       - run: python tools/make_esm.py
+      - run: pip install pefile
+      - run: python tools/check_dll.py build/Release/ThrowObject.dll
       - uses: actions/upload-artifact@v4
         with:
           name: throw-object-native-staging
