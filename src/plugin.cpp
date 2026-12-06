@@ -19,7 +19,8 @@ namespace to
 {
 namespace
 {
-constexpr REL::Version runtime{1,6,1170,0};
+constexpr REL::Version runtimeSE{1,5,97,0};
+constexpr REL::Version runtimeAE{1,6,1170,0};
 constexpr RE::FormID carryGlobal = 0x800;
 constexpr std::uint32_t heldRecord = 0x444C4548;  // HELD
 constexpr std::uint32_t serializationID = 0x4A424F54;  // TOBJ
@@ -870,8 +871,9 @@ struct PlayerControlsDispatch {
 void installInput()
 {
     if (inputHookInstalled) return;
-    // Same ordered input dispatch call used by Menu Framework 3 for Steam
-    // 1.6.1170. SKSE's call trampoline chains the handler already installed there.
+    // Same ordered input dispatch call Menu Framework 3 hooks, at the same
+    // +0x7B offset in 1.5.97 and 1.6.1170. SKSE's call trampoline chains the
+    // handler already installed there.
     const auto call = REL::RelocationID(67315,68617).address()+0x7B;
     if (*reinterpret_cast<const std::uint8_t*>(call)==0xE8) {
         SKSE::AllocTrampoline(32);
@@ -959,7 +961,8 @@ void message(SKSE::MessagingInterface::Message* msg)
             loadReactionTopic();
             REL::Relocation<std::uintptr_t> player{RE::VTABLE_PlayerCharacter[0]};
             UpdateHook::original = player.write_vfunc(0xAD,UpdateHook::run);
-            SKSE::log::info("Throw Object ready for Skyrim Steam 1.6.1170; actions run in player update; carry priority 2147483647");
+            SKSE::log::info("Throw Object ready for Skyrim Steam {}; actions run in player update; carry priority 2147483647",
+                            REL::Module::get().version().string());
         } else {
             SKSE::log::error("Throw Object gameplay disabled. Input diagnostics remain active.");
         }
@@ -1065,24 +1068,25 @@ void startLogging()
 
 }
 
-extern "C" __declspec(dllexport) constinit SKSE::PluginVersionData SKSEPlugin_Version = [] {
-    SKSE::PluginVersionData metadata{};
-    metadata.PluginVersion({0,3,9,3});
-    metadata.PluginName("ThrowObject");
-    metadata.AuthorName("Tsoxer");
-    metadata.UsesAddressLibrary();
-    metadata.UsesStructsPost629();
-    metadata.MinimumRequiredXSEVersion({2,2,6,0});
-    metadata.CompatibleVersions({to::runtime});
-    return metadata;
-}();
+// Both Steam executables this DLL targets. CommonLibSSE-NG picks the matching
+// Address Library database at load time, so the runtime gate only has to
+// accept the two builds the addresses were verified against.
+SKSEPluginInfo(
+    .Version = {0, 3, 9, 3},
+    .Name = "ThrowObject",
+    .Author = "Tsoxer",
+    .StructCompatibility = SKSE::StructCompatibility::Independent,
+    .RuntimeCompatibility = SKSE::VersionIndependence::AddressLibrary,
+    .MinimumSKSEVersion = {2, 0, 20, 0}
+)
 
 extern "C" __declspec(dllexport) bool SKSEAPI SKSEPlugin_Load(const SKSE::LoadInterface* skse)
 {
-    if (skse->RuntimeVersion()!=to::runtime || skse->IsEditor()) return false;
+    const auto runtime = skse->RuntimeVersion();
+    if (skse->IsEditor() || (runtime != to::runtimeSE && runtime != to::runtimeAE)) return false;
     SKSE::Init(skse);
     to::startLogging();
-    SKSE::log::info("Throw Object v0.3.9 RC3 DLL loaded for Skyrim Steam 1.6.1170");
+    SKSE::log::info("Throw Object v0.3.9 RC3 DLL loaded for Skyrim Steam {}", runtime.string());
     to::loadSettings();
     auto* serialization = SKSE::GetSerializationInterface();
     auto* messaging = SKSE::GetMessagingInterface();

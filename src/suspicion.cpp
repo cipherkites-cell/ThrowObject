@@ -65,10 +65,11 @@ bool playRecording(RE::Actor& target, const RE::BGSSoundOutput& output, const st
         return false;
     }
     sound.SetObjectToFollow(source.get());
-    // 1.6.1170 expects the secondary BSISoundOutputModel base of the DOBJ
-    // form. The pinned CommonLib wrapper passes the unadjusted TESForm.
+    // BSSoundHandle::SetOutputModel. The secondary BSISoundOutputModel base
+    // of the DOBJ form is what the engine expects in both runtimes; the
+    // pinned CommonLib wrapper passes the unadjusted TESForm.
     using SetOutputModel = void(RE::BSSoundHandle*,const RE::BSISoundOutputModel*);
-    static const REL::Relocation<SetOutputModel> model{REL::ID(67624)};
+    static const REL::Relocation<SetOutputModel> model{REL::RelocationID(66363,67624)};
     model(&sound,static_cast<const RE::BSISoundOutputModel*>(&output));
     sound.SetVolume(volume);
     if (!sound.Play()) {

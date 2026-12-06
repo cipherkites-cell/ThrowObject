@@ -543,10 +543,11 @@ void applyImpact(RE::PlayerCharacter& player, Flight& flight, RE::Actor& target,
         return;
     }
 
-    // CommonLibSSE-NG Actor::DoDamage, with the pinned library's AE Address
-    // Library ID. The native damage path takes credit for a real actor hit.
+    // CommonLibSSE-NG Actor damage entry point. The first Address Library ID
+    // is the 1.5.97 mapping, the second the 1.6.1170 mapping of the same
+    // function. The native damage path takes credit for a real actor hit.
     using Damage = bool(RE::Actor*,float,RE::Actor*,bool);
-    static const REL::Relocation<Damage> damageActor{REL::ID(37335)};
+    static const REL::Relocation<Damage> damageActor{REL::RelocationID(36345,37335)};
     // Early hits have no attacker credit that would start combat.
     if (loss>0.f) damageActor(&target,loss,self || tolerated ? nullptr : &player,!armedHit);
     if (armedHit && !target.IsDead()) applyWeaponEnchantment(player,target,*weapon);

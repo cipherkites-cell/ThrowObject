@@ -143,14 +143,19 @@ std::optional<float> ordinaryWeaponDamage(RE::PlayerCharacter& player, RE::Actor
     if (!player.GetActorRuntimeData().currentProcess || !target.GetActorRuntimeData().currentProcess)
         return damage;
 
-    // The current CommonLibSSE-NG signature includes the left-hand flag.
     // Read only the resistance ratio. Total damage can include situational
     // sneak, critical or power multipliers, which throws must never inherit.
-    using Populate = void(RE::HitData*,RE::Actor*,RE::Actor*,RE::InventoryEntryData*,bool);
-    static const REL::Relocation<Populate> populate{REL::ID(44001)};
+    // 1.5.97 exposes the four-argument form; 1.6.1170 takes the left-hand
+    // flag as a fifth argument. Both Address Library IDs point at the same
+    // engine function, so only the call signature differs.
+    using PopulateSE = void(RE::HitData*,RE::Actor*,RE::Actor*,RE::InventoryEntryData*);
+    using PopulateAE = void(RE::HitData*,RE::Actor*,RE::Actor*,RE::InventoryEntryData*,bool);
+    static const REL::Relocation<PopulateSE> populateSE{REL::RelocationID(42832,44001)};
+    static const REL::Relocation<PopulateAE> populateAE{REL::RelocationID(42832,44001)};
     RE::HitData hit{};
     hit.flags.set(RE::HitData::Flag::kPredictDamage,RE::HitData::Flag::kIgnoreCritical);
-    populate(&hit,&player,&target,&entry,false);
+    if (REL::Module::IsAE()) populateAE(&hit,&player,&target,&entry,false);
+    else populateSE(&hit,&player,&target,&entry);
     return resistedSwingDamage(damage,hit.physicalDamage,hit.resistedPhysicalDamage,hit.resistedTypedDamage);
 }
 
