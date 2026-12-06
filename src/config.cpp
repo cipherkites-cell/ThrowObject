@@ -175,17 +175,17 @@ int buttonCode(const RE::ButtonEvent& event)
 
 std::string bindingName(int key)
 {
-    if (!key) return "Unbound";
+    if (!key) return "未绑定";
     if (key>=mouseBase) {
-        constexpr const char* mouseNames[] = {"Left Mouse Button","Right Mouse Button","Middle Mouse Button",
-                                              "Mouse Button 4","Mouse Button 5","Mouse Button 6",
-                                              "Mouse Button 7","Mouse Button 8"};
+        constexpr const char* mouseNames[] = {"鼠标左键","鼠标右键","鼠标中键",
+                                              "鼠标侧键 4","鼠标侧键 5","鼠标键 6",
+                                              "鼠标键 7","鼠标键 8"};
         if (key<bindingLimit) return mouseNames[key-mouseBase];
     }
     constexpr std::array<int,10> keypad{82,79,80,81,75,76,77,71,72,73};
     for (std::size_t i=0;i<keypad.size();++i)
-        if (key==keypad[i]) return "Numpad "+std::to_string(i);
+        if (key==keypad[i]) return "小键盘 "+std::to_string(i);
     auto name = SKSE::InputMap::GetKeyName(static_cast<std::uint32_t>(key));
-    return name.empty() ? "Unknown keyboard key" : name;
+    return name.empty() ? "未知按键" : name;
 }
 }

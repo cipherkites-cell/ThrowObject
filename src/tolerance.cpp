@@ -138,7 +138,7 @@ void updateToleranceMeter(RE::PlayerCharacter& player, const Settings& settings,
     const auto count = withTolerance([&](DailyTolerance& data) {
         return data.observe(*day,actor->GetFormID(),[&] { return rollTolerance(settings); });
     });
-    auto text = std::string(name)+" TM: "+std::to_string(count.hits)+"/"+std::to_string(count.limit);
+    auto text = std::string(name)+" 耐受："+std::to_string(count.hits)+"/"+std::to_string(count.limit);
     {
         const std::scoped_lock guard(meterLock);
         meterDisplay = {std::move(text),settings.toleranceMeterCorner};
