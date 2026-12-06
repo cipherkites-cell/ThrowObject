@@ -44,8 +44,10 @@ FetchContent_Declare(menu
   GIT_TAG 59a14ce192d63022e9174adf3da8c317b5f3091e SOURCE_SUBDIR no-cmake)
 FetchContent_MakeAvailable(rapidcsv menu)
 set(RAPIDCSV_INCLUDE_DIRS "${rapidcsv_SOURCE_DIR}/src" CACHE PATH "" FORCE)
+# One DLL for Skyrim SE 1.5.97 and AE 1.6.1170. CommonLibSSE-NG resolves
+# every address from the Address Library database of the running executable.
 set(ENABLE_SKYRIM_AE ON CACHE BOOL "" FORCE)
-set(ENABLE_SKYRIM_SE OFF CACHE BOOL "" FORCE)
+set(ENABLE_SKYRIM_SE ON CACHE BOOL "" FORCE)
 set(ENABLE_SKYRIM_VR OFF CACHE BOOL "" FORCE)
 set(BUILD_TESTS OFF CACHE BOOL "" FORCE)
 FetchContent_MakeAvailable(commonlib)

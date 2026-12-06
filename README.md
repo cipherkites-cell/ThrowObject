@@ -36,11 +36,13 @@ The animation project contains all six editable actions and the matching local b
 
 ## Runtime requirements
 
-- **Skyrim SE/AE Steam 1.6.1170** and **SKSE64 2.2.6 or newer** for that executable. [SKSE](https://skse.silverlock.org/)
-- **Address Library** with the Anniversary Edition database for 1.6.1170. [Address Library](https://www.nexusmods.com/skyrimspecialedition/mods/32444)
+- **Skyrim SE 1.5.97 or AE 1.6.1170** (Steam) with the matching **SKSE64**: 2.0.20 for 1.5.97, 2.2.6 or newer for 1.6.1170. [SKSE](https://skse.silverlock.org/)
+- **Address Library** for the running executable: the SE database for 1.5.97, the Anniversary Edition database for 1.6.1170. [Address Library](https://www.nexusmods.com/skyrimspecialedition/mods/32444)
 - **Animation Injector 1.0.8 or newer** for pickup and throw actions. [Animation Injector](https://github.com/skypia0147-dev/Animation-Injector)
 - **Open Animation Replacer** for the third-person carry animations. [Open Animation Replacer](https://www.nexusmods.com/skyrimspecialedition/mods/92109)
 - **Optional** SKSE Menu Framework 3 for in-game settings, key rebinding, and the tolerance meter. [SKSE Menu Framework 3](https://github.com/QTR-Modding/SKSE-Menu-Framework-3)
+
+One DLL serves both executables. The build enables `ENABLE_SKYRIM_SE` together with `ENABLE_SKYRIM_AE` in CommonLibSSE-NG, declares the plugin struct-independent through the Address Library, and keeps every custom engine call in its two-ID form (`REL::RelocationID(SE, AE)`); only the four- versus five-argument hit-data call is branched at runtime. The ESL master stays inside local FormIDs below 0x1000, so the 2048-entry light range of 1.5.97 holds it, and its form version 44 is what Skyrim SE has used since launch, 1.6.x included.
 
 ## Save upgrades
 
