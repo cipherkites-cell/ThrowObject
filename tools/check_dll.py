@@ -20,8 +20,11 @@ def check(path):
     assert version[264:520].split(b"\0", 1)[0] == b"Tsoxer"
     assert struct.unpack_from("<I", version, 0x304)[0] == 1, "Expected struct-independent declaration"
     assert struct.unpack_from("<I", version, 0x308)[0] == 1, "Address Library runtime compatibility required"
-    supported = struct.unpack_from("<16I", version, 0x30C)
-    assert supported == (0,) * 16, "Address Library replaces the explicit runtime list"
+    # VersionNumber's default constructor packs 1.0.0.0, so an unused
+    # compatible-version list holds 0x01000000 filler rather than zeroes.
+    # Both are inert under Address Library; only stray real versions matter.
+    supported = set(struct.unpack_from("<16I", version, 0x30C))
+    assert supported <= {0, 0x01000000}, "Unexpected explicit runtime entries"
     assert struct.unpack_from("<I", version, 0x34C)[0] == 0x02000140, "Expected minimum SKSE64 2.0.20"
     print("Valid AMD64 SKSE DLL, Throw Object 0.3.9 RC3, SE 1.5.97 and AE 1.6.1170, Address Library metadata.")
 
